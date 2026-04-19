@@ -1,0 +1,20 @@
+{
+  "project_info": {
+    "project_number": "834881376925",
+    "project_id": "authdemo-a7160",
+    "storage_bucket": "authdemo-a7160.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:834881376925:android:e6fe1c660675fbcac3fa74",
+        "android_client_info": { "package_name": "com.authdemo.app" }
+      },
+      "oauth_client": [],
+      "api_key": [{ "current_key": "AIzaSyAldx7M29UarhemghY7-zA5_f1xnFNpQ-U" }],
+      "services": { "appinvite_service": { "other_platform_oauth_client": [] } }
+    }
+  ],
+  "configuration_version": "1"
+}
+

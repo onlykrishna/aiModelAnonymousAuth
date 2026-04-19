@@ -1,0 +1,426 @@
+{
+  "ai_models": {
+    "gpt4o": {
+      "name": "GPT-4o",
+      "company": "OpenAI",
+      "category": "Multimodal LLM",
+      "tagline": "One model for text, vision, and real-time interaction.",
+      "description": "GPT-4o is a multimodal large language model designed to work seamlessly across text and images, and to power responsive, conversational experiences. It is optimized for practical application development: you can use it for drafting, reasoning, summarization, extraction, code assistance, and multi-step workflows while keeping latency low enough for interactive UX.\n\nMultimodality means you can combine a screenshot, diagram, or UI mock with a question and get grounded analysis or suggested edits. In production, teams typically pair GPT-4o with tool calling (functions) and retrieval (RAG) so it can look up fresh data and take actions. As with any general-purpose model, you’ll want to apply safety filters, rate limits, and clear system prompts to bound behavior and reduce hallucinations.",
+      "logoUrl": "",
+      "accentColorHex": "#10A37F",
+      "pros": [
+        "Strong general-purpose reasoning and instruction following",
+        "Multimodal support (text + images) for real-world workflows",
+        "Great developer ecosystem and tooling around the API",
+        "Low latency options suitable for interactive apps",
+        "Flexible: works well with function calling + RAG"
+      ],
+      "cons": [
+        "Still can hallucinate; requires guardrails for critical tasks",
+        "Costs can add up at scale without caching and batching",
+        "Output variability requires evaluation and monitoring"
+      ],
+      "useCases": [
+        "Chat-based product assistants",
+        "Document summarization and structured extraction",
+        "Customer support triage and response drafting",
+        "Code review helpers and developer copilots",
+        "Image-based troubleshooting (screenshots, diagrams)",
+        "Workflow automation via tool/function calling"
+      ],
+      "howItWorks": "GPT-4o is trained with large-scale self-supervised learning over diverse text and multimodal data, followed by alignment steps (such as reinforcement learning from human feedback) to improve helpfulness and reduce unsafe outputs. In apps, it’s commonly used as an orchestration brain: the model interprets user intent, decides whether it needs external data, calls tools (search, databases, internal services), then composes a final response. For reliability, teams add retrieval to ground answers in verified sources, enforce schemas for structured outputs, and run offline evaluations on representative prompts before shipping changes.",
+      "implementationGuide": "import OpenAI from \"openai\";\n\nconst client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });\n\nconst response = await client.responses.create({\n  model: \"gpt-4o\",\n  input: [\n    { role: \"system\", content: \"You are a concise assistant.\" },\n    { role: \"user\", content: \"Summarize this into 5 bullets.\" }\n  ]\n});\n\nconsole.log(response.output_text);",
+      "apiEndpoint": "https://api.openai.com/v1/responses",
+      "pricing": "Pay-as-you-go; pricing varies by model and modality. Typical: per-token text pricing + separate image/audio pricing where applicable.",
+      "releaseDate": "2024-05",
+      "isPopular": true,
+      "id": "gpt4o"
+    },
+    "claude3": {
+      "name": "Claude 3.5 Sonnet",
+      "company": "Anthropic",
+      "category": "LLM",
+      "tagline": "High-quality reasoning with a strong safety posture.",
+      "description": "Claude 3.5 Sonnet is a general-purpose language model focused on strong reasoning, writing quality, and practical instruction following. Many teams choose Claude for tasks that require long, coherent answers, careful tone control, and consistent output—especially for editorial and analysis workloads.\n\nIn real applications, Claude is frequently used with retrieval and tool calling to ground outputs in a company’s knowledge base and to execute actions (ticket creation, data lookup, etc.). Like other frontier models, it benefits from structured prompting, output schemas, and eval-driven iteration. When building user-facing experiences, you’ll typically add content moderation and constrain tasks using explicit policies and allowed tool sets.",
+      "logoUrl": "",
+      "accentColorHex": "#D4A84B",
+      "pros": [
+        "Excellent writing quality and instruction adherence",
+        "Strong reasoning for analysis and planning tasks",
+        "Handles long-form content well with good coherence",
+        "Good at tone/style control for brand-safe responses"
+      ],
+      "cons": [
+        "Can be conservative or refuse ambiguous requests",
+        "Requires grounding for factual accuracy at scale",
+        "Costs may be higher than smaller/open models for large volumes"
+      ],
+      "useCases": [
+        "Policy-aware assistants and enterprise chat",
+        "Long-form summarization and reporting",
+        "Legal/contract review (with human oversight)",
+        "Knowledge-base Q&A with retrieval",
+        "Technical writing and documentation generation",
+        "Agentic workflows with tool calling"
+      ],
+      "howItWorks": "Claude 3.5 Sonnet is trained on large corpora of text with advanced alignment techniques to improve helpfulness and reduce harmful outputs. In production, it often sits behind a retrieval layer that fetches relevant passages from trusted documents, then the model synthesizes an answer with citations. For tool use, the model can be prompted to produce structured function-call-like outputs that your app validates before executing, ensuring deterministic behavior. Robust deployments track quality with offline eval sets and monitor refusal rates, hallucination indicators, and user satisfaction signals.",
+      "implementationGuide": "import Anthropic from \"@anthropic-ai/sdk\";\n\nconst client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });\n\nconst msg = await client.messages.create({\n  model: \"claude-3-5-sonnet-20240620\",\n  max_tokens: 512,\n  messages: [{ role: \"user\", content: \"Extract action items as JSON.\" }]\n});\n\nconsole.log(msg.content[0].text);",
+      "apiEndpoint": "https://api.anthropic.com/v1/messages",
+      "pricing": "Paid API with per-token billing; varies by model tier and context length.",
+      "releaseDate": "2024-06",
+      "isPopular": true,
+      "id": "claude3"
+    },
+    "gemini15": {
+      "name": "Gemini 1.5 Pro",
+      "company": "Google DeepMind",
+      "category": "Multimodal LLM",
+      "tagline": "Multimodal reasoning with very large context windows.",
+      "description": "Gemini 1.5 Pro is a multimodal model built for understanding and generating across text and images, and it is known for large context capabilities that make it practical for long documents, codebases, and multi-file reasoning. It fits well in products that need deep summarization, cross-document Q&A, and analysis where maintaining context is important.\n\nIn production, Gemini is commonly paired with enterprise data connectors, retrieval, and guardrails so it can answer questions grounded in internal content. Developers often use it for document intelligence (contracts, specs), code understanding, and multimodal tasks such as diagram interpretation or UI analysis. As with all LLMs, evaluation, caching, and cost controls matter when you scale usage.",
+      "logoUrl": "",
+      "accentColorHex": "#4285F4",
+      "pros": [
+        "Strong multimodal understanding (text + images)",
+        "Large context options for long documents and code",
+        "Good at summarization and cross-document synthesis",
+        "Integrates well with Google ecosystem tooling"
+      ],
+      "cons": [
+        "May require tuning/prompting for consistent structured outputs",
+        "Latency can increase with very large contexts",
+        "Like all LLMs, needs grounding for factual accuracy"
+      ],
+      "useCases": [
+        "Long-document Q&A and summarization",
+        "Multimodal help desks (screenshots + questions)",
+        "Codebase-level explanations and refactors",
+        "Meeting notes and decision extraction",
+        "Content classification and labeling pipelines",
+        "RAG-based enterprise assistants"
+      ],
+      "howItWorks": "Gemini 1.5 Pro is trained on large-scale multimodal data with transformer-based architectures and alignment steps that improve instruction following. The key product advantage is practical long-context handling, enabling the model to consider large chunks of text or code when producing an answer. In real systems, developers chunk and retrieve relevant sections, pass them as context, and ask the model to answer with citations or structured schemas. For reliability, applications validate outputs, constrain tool usage, and continuously evaluate prompt changes against benchmark tasks and real user telemetry.",
+      "implementationGuide": "import { GoogleGenerativeAI } from \"@google/generative-ai\";\n\nconst genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);\nconst model = genAI.getGenerativeModel({ model: \"gemini-1.5-pro\" });\n\nconst result = await model.generateContent(\"Summarize this PRD in 10 bullets.\");\nconsole.log(result.response.text());",
+      "apiEndpoint": "https://generativelanguage.googleapis.com",
+      "pricing": "Paid API with tiered pricing by input/output tokens and optional modality features.",
+      "releaseDate": "2024-02",
+      "isPopular": true,
+      "id": "gemini15"
+    },
+    "llama3": {
+      "name": "Llama 3",
+      "company": "Meta AI",
+      "category": "Open Source LLM",
+      "tagline": "Open models you can run and fine-tune yourself.",
+      "description": "Llama 3 is a family of open-weight language models designed to be deployed on your own infrastructure or through hosted providers. Its openness is a major advantage for teams that want more control over data residency, cost, latency, and customization. It is frequently used as a base model for fine-tuning on domain-specific corpora.\n\nIn practice, teams run Llama 3 behind an API gateway (often with vLLM or similar runtimes), add RAG to ground responses, and implement safety and policy filters appropriate for their domain. For product teams, Llama 3 can deliver strong quality at predictable cost, especially when you can host it efficiently and cache outputs. The trade-off is additional operational complexity compared to fully managed APIs.",
+      "logoUrl": "",
+      "accentColorHex": "#0064E0",
+      "pros": [
+        "Open weights enable on-prem/private deployments",
+        "Good performance for many general NLP tasks",
+        "Fine-tuning and customization options",
+        "Lower marginal cost when self-hosted at scale"
+      ],
+      "cons": [
+        "Requires ML ops: hosting, scaling, monitoring, updates",
+        "Quality can lag closed frontier models for some tasks",
+        "Safety tooling is your responsibility"
+      ],
+      "useCases": [
+        "Private enterprise assistants with strict data controls",
+        "Domain fine-tuning (support, finance, healthcare)",
+        "On-device or edge inference (smaller variants)",
+        "Batch summarization and classification pipelines",
+        "Cost-optimized chat for high-volume apps",
+        "Tool-augmented agents in controlled environments"
+      ],
+      "howItWorks": "Llama 3 uses a transformer architecture trained on large text corpora, then aligned to follow instructions. Because you can host the model yourself, a typical architecture includes a model server (e.g., vLLM), an embedding store for retrieval, and an orchestration layer that routes requests, enforces policies, and validates structured outputs. Fine-tuning is done using supervised datasets (and sometimes preference optimization) to match domain tone and constraints. Production deployments invest heavily in evaluation, prompt templates, response caching, and fallback strategies to maintain quality and uptime.",
+      "implementationGuide": "from openai import OpenAI\n\nclient = OpenAI(base_url=\"http://localhost:8000/v1\", api_key=\"EMPTY\")\n\nresp = client.chat.completions.create(\n  model=\"llama-3\",\n  messages=[{\"role\":\"user\",\"content\":\"Write a concise release note.\"}]\n)\n\nprint(resp.choices[0].message.content)",
+      "apiEndpoint": "N/A (self-hosted; often OpenAI-compatible endpoints via vLLM)",
+      "pricing": "Free weights (license applies) + infrastructure costs (GPU/CPU hosting).",
+      "releaseDate": "2024-04",
+      "isPopular": false,
+      "id": "llama3"
+    },
+    "mistral": {
+      "name": "Mistral Large",
+      "company": "Mistral AI",
+      "category": "LLM",
+      "tagline": "Fast, capable reasoning with European-first focus.",
+      "description": "Mistral Large is a high-capability language model aimed at strong reasoning and enterprise use. Developers often choose Mistral for balanced performance—good quality across coding, summarization, and analysis—paired with competitive latency and a straightforward API experience.\n\nIn real products, Mistral models are commonly used for multilingual assistants, document workflows, and tool-using agents. Teams combine them with retrieval and structured output constraints for reliability. Compared to fully open models, Mistral’s managed offerings reduce operational overhead, while still offering flexibility in deployment and integration. As always, success in production depends on prompt discipline, evaluation, and observing failure modes early.",
+      "logoUrl": "",
+      "accentColorHex": "#FF7000",
+      "pros": [
+        "Strong overall quality for reasoning and coding tasks",
+        "Good latency and throughput for interactive apps",
+        "Useful multilingual capabilities",
+        "Simple API integration and deployment options"
+      ],
+      "cons": [
+        "Requires grounding for factual tasks",
+        "Model availability and feature set vary by region/provider",
+        "Costs may be higher than smaller models for bulk workloads"
+      ],
+      "useCases": [
+        "Enterprise chat assistants",
+        "Code assistance and refactoring suggestions",
+        "Document summarization and extraction",
+        "Multilingual customer support drafting",
+        "Agentic task automation with tools",
+        "Content moderation pre-filtering (with additional rules)"
+      ],
+      "howItWorks": "Mistral Large follows modern transformer training and alignment pipelines, optimized for instruction following. In production setups, requests typically pass through an orchestration layer that enforces allowed tools, validates structured outputs, and adds context from a retrieval system. A common pattern is: embed user query, retrieve top-k relevant passages, prompt the model to answer using only those passages, and require a JSON schema for outputs when needed. Monitoring focuses on latency, token usage, refusal rates, and task success metrics, with prompt changes gated by automated evaluations.",
+      "implementationGuide": "import requests\n\nurl = \"https://api.mistral.ai/v1/chat/completions\"\nheaders = {\"Authorization\": f\"Bearer {os.environ['MISTRAL_API_KEY']}\"}\npayload = {\n  \"model\": \"mistral-large-latest\",\n  \"messages\": [{\"role\": \"user\", \"content\": \"Extract entities as JSON.\"}]\n}\n\nprint(requests.post(url, json=payload, headers=headers).json())",
+      "apiEndpoint": "https://api.mistral.ai/v1/chat/completions",
+      "pricing": "Paid API with per-token billing; enterprise plans available.",
+      "releaseDate": "2024-02",
+      "isPopular": false,
+      "id": "mistral"
+    },
+    "dalle3": {
+      "name": "DALL·E 3",
+      "company": "OpenAI",
+      "category": "Image Generation",
+      "tagline": "Text-to-image generation with strong prompt fidelity.",
+      "description": "DALL·E 3 is an image generation model that produces high-quality images from natural language prompts, with an emphasis on prompt adherence and composition. It’s widely used for marketing concepts, product mockups, illustrative assets, and rapid visual exploration. Compared to earlier generations, DALL·E 3 is often praised for producing images that better match nuanced instructions.\n\nIn product workflows, DALL·E 3 is frequently wrapped with prompt templates and style presets so users can get consistent brand-aligned results. Teams also add safety filters and content policies to prevent disallowed imagery. For apps, you typically generate multiple variations, show a preview grid, and allow users to iterate using small prompt edits. Proper caching and CDN delivery help control cost and improve UX.",
+      "logoUrl": "",
+      "accentColorHex": "#AB68FF",
+      "pros": [
+        "High-quality images with good prompt adherence",
+        "Great for concept art, illustrations, and marketing visuals",
+        "Works well with style presets and prompt templates",
+        "Easy API integration for generation workflows"
+      ],
+      "cons": [
+        "Not ideal for precise typography and small text",
+        "Can be slower for high-resolution generations",
+        "Requires strong safety controls for user-generated prompts"
+      ],
+      "useCases": [
+        "Marketing concept exploration",
+        "Product mockups and hero images",
+        "Illustrations for blogs and documentation",
+        "Storyboard frames and visual ideation",
+        "In-app avatar and profile image generation",
+        "Design mood boards and style exploration"
+      ],
+      "howItWorks": "DALL·E 3 follows diffusion-style generation where a model learns to iteratively denoise a latent representation into an image that matches a text prompt. The system encodes the prompt into a conditioning signal and guides the generation process to satisfy composition, objects, and style instructions. In apps, developers typically provide constraints (aspect ratios, content filters, style presets) and run multiple samples to present choices. Reliability improves with prompt engineering and guardrails that reject unsafe prompts or add clarifications when users provide ambiguous instructions.",
+      "implementationGuide": "import OpenAI from \"openai\";\n\nconst client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });\n\nconst img = await client.images.generate({\n  model: \"gpt-image-1\",\n  prompt: \"A minimal neon robot icon on a dark background\",\n  size: \"1024x1024\"\n});\n\nconsole.log(img.data[0].url);",
+      "apiEndpoint": "https://api.openai.com/v1/images",
+      "pricing": "Per-image pricing varies by resolution and model; usage billed per generation.",
+      "releaseDate": "2023-10",
+      "isPopular": true,
+      "id": "dalle3"
+    },
+    "stable_diff": {
+      "name": "Stable Diffusion XL",
+      "company": "Stability AI",
+      "category": "Image Generation",
+      "tagline": "Open diffusion model with a huge creative ecosystem.",
+      "description": "Stable Diffusion XL (SDXL) is a diffusion-based image generation model known for its open ecosystem: countless community fine-tunes, LoRAs, and pipelines exist for different styles and domains. SDXL is often chosen by teams that want self-hosting, customization, or offline generation workflows. The model can produce strong results, especially when paired with curated prompts and fine-tuned checkpoints.\n\nIn practice, SDXL is deployed either via hosted APIs or on private GPU servers using runtimes like Automatic1111, ComfyUI, or custom inference stacks. It supports iterative workflows: generating variations, inpainting, upscaling, and mixing styles through fine-tunes. The trade-offs include additional operational burden and the need to manage content policies and model provenance, especially when users can load arbitrary community models.",
+      "logoUrl": "",
+      "accentColorHex": "#FF6B6B",
+      "pros": [
+        "Open ecosystem with many fine-tunes and workflows",
+        "Can be self-hosted for privacy and cost control",
+        "Great for iterative generation (inpainting, variations)",
+        "Strong community tooling and pipelines"
+      ],
+      "cons": [
+        "Quality varies across checkpoints and settings",
+        "Requires GPU resources and tuning for best results",
+        "Safety and policy enforcement is up to you"
+      ],
+      "useCases": [
+        "Custom brand style generation via fine-tunes",
+        "Inpainting and image editing workflows",
+        "Asset generation for games and apps",
+        "Concept art and mood boards",
+        "Batch generation pipelines for catalogs",
+        "Private/offline image generation"
+      ],
+      "howItWorks": "SDXL uses diffusion: it starts from noise and iteratively denoises toward an image conditioned on a text prompt (and sometimes additional inputs like an initial image or mask). SDXL improves fidelity with higher-capacity components and is often used with auxiliary steps like upscalers or refiner models. In a production system, you select a checkpoint, define generation parameters (steps, guidance scale, sampler), and apply post-processing. For safety, many deployments add prompt filtering, watermarking, and a curated set of allowed checkpoints.",
+      "implementationGuide": "import requests\n\nurl = \"https://api.stability.ai/v2beta/stable-image/generate/sdxl\"\nheaders = {\"Authorization\": f\"Bearer {os.environ['STABILITY_API_KEY']}\"}\nfiles = {\"none\": \"\"}\ndata = {\"prompt\": \"A futuristic AI dashboard UI, dark theme, cyan accents\"}\n\nresp = requests.post(url, headers=headers, files=files, data=data)\nprint(resp.status_code, len(resp.content))",
+      "apiEndpoint": "https://api.stability.ai",
+      "pricing": "Hosted API billed per generation/credits; self-hosting costs depend on infrastructure.",
+      "releaseDate": "2023-07",
+      "isPopular": false,
+      "id": "stable_diff"
+    },
+    "whisper": {
+      "name": "Whisper",
+      "company": "OpenAI",
+      "category": "Speech-to-Text",
+      "tagline": "Robust transcription across accents and noisy audio.",
+      "description": "Whisper is a speech-to-text model designed for accurate transcription and translation across many languages. It’s widely used for meeting transcription, podcast indexing, voice notes, and accessibility features. A major strength is robustness to real-world audio: background noise, varied microphones, and different speaking styles.\n\nIn applications, Whisper is typically part of an audio pipeline: you capture or upload audio, optionally chunk it, run transcription, then post-process with punctuation/diarization tools and summarization. Teams often store timestamps for search and highlight experiences. For production reliability, you’ll monitor error rates on different audio qualities, add retries, and provide UX affordances (like showing partial transcripts) for longer files.",
+      "logoUrl": "",
+      "accentColorHex": "#00B4D8",
+      "pros": [
+        "Strong transcription accuracy in many languages",
+        "Robust to noise and varied audio conditions",
+        "Useful for translation tasks (speech → English)",
+        "Simple to integrate into indexing and summarization pipelines"
+      ],
+      "cons": [
+        "Long audio may require chunking and careful timestamp handling",
+        "Speaker diarization often needs extra tooling",
+        "Latency/cost depends on audio length and batching"
+      ],
+      "useCases": [
+        "Meeting and call transcription",
+        "Podcast and video caption generation",
+        "Voice note transcription",
+        "Searchable audio archives",
+        "Customer support call analytics",
+        "Multilingual speech translation"
+      ],
+      "howItWorks": "Whisper is trained on paired audio-text data and learns to map audio features to text tokens. The model processes audio as a sequence of features (often via spectrogram-like representations) and decodes text with a transformer decoder. In a production stack, you typically normalize audio, optionally detect language, then run transcription. For long recordings, chunking with overlap helps maintain continuity. Post-processing can add punctuation, speaker labels (via external diarization), and confidence scoring. Many apps then feed transcripts into an LLM to summarize, extract action items, or classify topics.",
+      "implementationGuide": "import OpenAI from \"openai\";\nimport fs from \"fs\";\n\nconst client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });\n\nconst transcript = await client.audio.transcriptions.create({\n  model: \"whisper-1\",\n  file: fs.createReadStream(\"./audio.m4a\")\n});\n\nconsole.log(transcript.text);",
+      "apiEndpoint": "https://api.openai.com/v1/audio/transcriptions",
+      "pricing": "Typically priced per minute of audio; exact rates depend on provider and model tier.",
+      "releaseDate": "2022-09",
+      "isPopular": false,
+      "id": "whisper"
+    },
+    "midjourney": {
+      "name": "Midjourney v6",
+      "company": "Midjourney Inc",
+      "category": "Image Generation",
+      "tagline": "Cinematic, stylized imagery with unmatched aesthetic polish.",
+      "description": "Midjourney v6 is known for producing highly aesthetic, stylized images—often with a distinctive cinematic look. Creators use it for concept art, mood boards, branding exploration, and visually striking compositions. Compared to many models, Midjourney is frequently praised for the “art direction” feel of its outputs.\n\nIn workflows, Midjourney is typically used as an ideation engine: generate a grid, upscale favorites, vary promising directions, and iterate quickly. Many teams pair it with downstream tools for editing, inpainting, and compositing to reach final production assets. Because access is usually through a hosted service and not always a traditional API, integration patterns may differ from typical developer-centric models, but it remains one of the most popular tools for visual exploration.",
+      "logoUrl": "",
+      "accentColorHex": "#F72585",
+      "pros": [
+        "Exceptional aesthetic quality and composition",
+        "Strong stylization and cinematic “art direction”",
+        "Great for ideation and mood board workflows",
+        "Fast iteration via variations and upscales"
+      ],
+      "cons": [
+        "Integration can be less API-centric depending on access method",
+        "Fine-grained control may require prompt iteration",
+        "Commercial licensing details depend on subscription tier"
+      ],
+      "useCases": [
+        "Concept art and storyboards",
+        "Brand mood boards and visual direction",
+        "Marketing creative exploration",
+        "Game and film previsualization",
+        "Illustration and poster drafts",
+        "Style exploration for product design"
+      ],
+      "howItWorks": "Midjourney uses diffusion-style generation guided by text prompts and internal style priors learned from large-scale training. The system is tuned to produce visually pleasing compositions with coherent lighting and textures. Users iterate by selecting candidates and requesting variations, which explores nearby points in the model’s latent space. For consistent results, teams create prompt templates with style modifiers, aspect ratios, and reference images. In professional pipelines, generated images are often treated as draft concepts and then refined with editing tools, vectorization, or manual design work.",
+      "implementationGuide": "N/A (commonly used via hosted product interfaces; if API access is available, wrap prompt templates + polling for job completion.)",
+      "apiEndpoint": "N/A",
+      "pricing": "Subscription-based plans with different limits and licensing terms.",
+      "releaseDate": "2023-12",
+      "isPopular": true,
+      "id": "midjourney"
+    },
+    "sora": {
+      "name": "Sora",
+      "company": "OpenAI",
+      "category": "Video Generation",
+      "tagline": "Text-to-video generation for cinematic motion and scenes.",
+      "description": "Sora is a text-to-video generation model aimed at producing short video clips from natural language prompts, with attention to motion, scene consistency, and temporal coherence. It’s positioned for creative ideation: generating scene concepts, visual story beats, and animation prototypes without a full production pipeline.\n\nIn real usage, video generation systems are often used for previsualization, advertising drafts, or rapid experimentation. Teams typically treat outputs as starting points and then refine with editing, compositing, and post-production tools. Because video generation is computationally heavy, product experiences usually include asynchronous job processing, progress updates, and output management (versioning, downloads, and sharing). Safety and content policy enforcement are especially important for video.",
+      "logoUrl": "",
+      "accentColorHex": "#FF4500",
+      "pros": [
+        "Rapid ideation for scenes and motion concepts",
+        "Can generate coherent short clips from text prompts",
+        "Useful for storyboard-style previsualization",
+        "Pairs well with creative iteration workflows"
+      ],
+      "cons": [
+        "High compute cost and slower generation times",
+        "Temporal artifacts can appear (flicker, drift)",
+        "Strong safety requirements for user prompts and outputs"
+      ],
+      "useCases": [
+        "Storyboard and previsualization drafts",
+        "Advertising concept exploration",
+        "Animated explainers (draft footage)",
+        "Prototype motion design ideas",
+        "Creative brainstorming for film/game scenes",
+        "Social media short-form concept tests"
+      ],
+      "howItWorks": "Text-to-video models extend diffusion and transformer ideas into the time dimension: the model must generate frames that are individually high quality while staying consistent over time. A prompt conditions the generation of a latent video representation, and iterative refinement produces a clip. Production systems often run generation asynchronously, store outputs in object storage, and provide a UI for browsing and iterating. To improve consistency, pipelines may use reference images, motion constraints, or multi-stage generation. Evaluations focus on temporal coherence, safety, and prompt adherence rather than single-frame quality alone.",
+      "implementationGuide": "N/A (access and endpoints depend on product availability; typical pattern: submit job → poll status → download result).",
+      "apiEndpoint": "N/A",
+      "pricing": "Not publicly standardized; expected to be premium due to compute intensity.",
+      "releaseDate": "2024-02",
+      "isPopular": false,
+      "id": "sora"
+    },
+    "gemma": {
+      "name": "Gemma 2",
+      "company": "Google",
+      "category": "Open Source LLM",
+      "tagline": "Lightweight open models optimized for practical deployment.",
+      "description": "Gemma 2 is an open model family designed to be developer-friendly and deployable across a range of hardware. Teams often use Gemma when they want the transparency and control of open weights, but with solid baseline performance for common tasks like summarization, classification, and chat.\n\nIn practice, Gemma is frequently used for on-device or edge inference (depending on size), private deployments, or as a base for fine-tuning. Because it’s open, the surrounding system—retrieval, safety filters, caching, and evaluation—is critical. When used in production, developers typically constrain tasks (e.g., extraction into strict JSON) and apply domain-specific fine-tunes to improve consistency and reduce hallucinations.",
+      "logoUrl": "",
+      "accentColorHex": "#34A853",
+      "pros": [
+        "Open weights enable private deployment and customization",
+        "Good performance for its size class",
+        "Suitable for cost-sensitive and latency-sensitive apps",
+        "Works well as a base for fine-tuning"
+      ],
+      "cons": [
+        "May lag frontier models on difficult reasoning tasks",
+        "Needs strong guardrails and evaluation in production",
+        "Hosting and scaling are your responsibility"
+      ],
+      "useCases": [
+        "Private assistants on controlled infrastructure",
+        "On-device summarization and classification (small variants)",
+        "Domain fine-tuning for internal knowledge bots",
+        "Batch processing pipelines (tagging, extraction)",
+        "Cost-optimized chat for high-traffic apps",
+        "Tool-augmented agents with constrained scopes"
+      ],
+      "howItWorks": "Gemma 2 follows the standard transformer language modeling approach trained on large text corpora, then aligned to follow instructions. Because it’s open, a typical deployment includes a model server, prompt templates, retrieval augmentation, and validation logic for outputs. Developers often choose a model size that matches their latency/quality constraints, then tune generation settings (temperature, top_p) for stability. For reliable behavior, teams create eval suites, enforce structured outputs when needed, and monitor drift when upgrading model weights or changing prompts.",
+      "implementationGuide": "from transformers import AutoTokenizer, AutoModelForCausalLM\n\ntok = AutoTokenizer.from_pretrained(\"google/gemma-2\")\nmodel = AutoModelForCausalLM.from_pretrained(\"google/gemma-2\")\n\nprompt = \"Summarize the following text in 3 bullets: ...\"\ninputs = tok(prompt, return_tensors=\"pt\")\noutputs = model.generate(**inputs, max_new_tokens=200)\nprint(tok.decode(outputs[0], skip_special_tokens=True))",
+      "apiEndpoint": "N/A (self-hosted via HF Transformers, TGI, vLLM, etc.)",
+      "pricing": "Free weights (license applies) + compute/infrastructure costs.",
+      "releaseDate": "2024-06",
+      "isPopular": false,
+      "id": "gemma"
+    },
+    "phi3": {
+      "name": "Phi-3 Mini",
+      "company": "Microsoft",
+      "category": "Small LLM",
+      "tagline": "Small, efficient model for constrained devices and costs.",
+      "description": "Phi-3 Mini is a compact language model designed to deliver useful reasoning and instruction following with significantly lower compute requirements than large frontier models. It’s a strong fit for scenarios where you need lower latency, lower cost, or deployment on resource-constrained environments while still maintaining practical capability.\n\nIn production, small LLMs like Phi-3 are commonly used for classification, short-form summarization, extraction, and structured assistant flows where the scope is narrow. Teams often pair them with retrieval to compensate for smaller param capacity and to ground answers in specific documents. Because small models can be more sensitive to prompting and context, developers tend to use strict templates, constrained decoding, and schema validation to keep outputs predictable.",
+      "logoUrl": "",
+      "accentColorHex": "#00BCF2",
+      "pros": [
+        "Low latency and lower cost compared to large frontier models",
+        "Practical performance for focused tasks",
+        "Good candidate for edge or constrained deployments",
+        "Can be combined with retrieval for grounded Q&A"
+      ],
+      "cons": [
+        "Not ideal for complex multi-step reasoning at broad scope",
+        "Requires tight prompting and output validation",
+        "Smaller context and knowledge compared to large models"
+      ],
+      "useCases": [
+        "Structured extraction (JSON outputs)",
+        "Short summaries and titles for content feeds",
+        "Intent detection and routing",
+        "Lightweight chat assistants with narrow scope",
+        "On-device text assistance (where supported)",
+        "Cost-optimized batch NLP pipelines"
+      ],
+      "howItWorks": "Phi-3 Mini is trained as a transformer language model, optimized for efficiency. It uses the same fundamental next-token prediction objective, but with a smaller parameter count and training strategies that emphasize usefulness on common tasks. In production architectures, small LLMs are often used as the first-line model: handle easy requests cheaply and quickly, and escalate harder cases to a larger model. Reliability comes from strict prompt templates, retrieval grounding, and output validation (e.g., JSON schema checks) to reduce drift and malformed responses.",
+      "implementationGuide": "from openai import OpenAI\n\nclient = OpenAI(base_url=\"https://api.example.com/v1\", api_key=os.environ[\"API_KEY\"])\n\nresp = client.chat.completions.create(\n  model=\"phi-3-mini\",\n  messages=[{\"role\":\"user\",\"content\":\"Classify this text into one of: bug, feature, question.\"}]\n)\n\nprint(resp.choices[0].message.content)",
+      "apiEndpoint": "N/A (varies by hosting provider; often OpenAI-compatible gateways)",
+      "pricing": "Generally cheaper than large models; priced per token by provider or self-hosted compute costs.",
+      "releaseDate": "2024-04",
+      "isPopular": false,
+      "id": "phi3"
+    }
+  }
+}
+
