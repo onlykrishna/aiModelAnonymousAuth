@@ -1,4 +1,5 @@
 import 'package:ai_explorer/core/utils/app_colors.dart';
+import 'package:ai_explorer/core/widgets/favorite_button.dart';
 import 'package:ai_explorer/features/ai_models/domain/model/ai_model_model.dart';
 import 'package:ai_explorer/features/ai_models/presentation/bloc/model_detail/model_detail_bloc.dart';
 import 'package:flutter/material.dart';
@@ -110,6 +111,10 @@ class _ModelDetailView extends StatelessWidget {
                         fontWeight: FontWeight.w700,
                       ),
                     ),
+                    actions: [
+                      FavoriteButton(modelId: model.id, size: 26),
+                      const SizedBox(width: 12),
+                    ],
                     flexibleSpace: FlexibleSpaceBar(
                       background: Container(
                         decoration: BoxDecoration(

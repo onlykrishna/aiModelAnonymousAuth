@@ -13,6 +13,8 @@ GoRouter getRouter() {
       RoutePages.splashPage,
       RoutePages.homePage,
       RoutePages.modelDetailPage,
+      RoutePages.favoritesPage,
+      RoutePages.comparisonPage,
     ],
   );
 }

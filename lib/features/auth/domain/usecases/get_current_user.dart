@@ -3,7 +3,6 @@ import 'package:ai_explorer/core/usecase/usecase.dart';
 
 import '../model/auth_model.dart';
 import '../repository/auth_repository.dart';
-import 'sign_in_anonymously.dart';
 
 class GetCurrentUser implements UseCase<AuthModel, NoParams> {
   final AuthRepository authRepository;
@@ -14,4 +13,3 @@ class GetCurrentUser implements UseCase<AuthModel, NoParams> {
     return await authRepository.getCurrentUser();
   }
 }
-

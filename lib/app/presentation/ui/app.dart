@@ -8,6 +8,9 @@ import '../../../core/utils/app_colors.dart';
 import '../../../core/routes/router.dart';
 import '../../../core/network_manager/bloc/network/network_bloc.dart';
 import '../../../features/auth/presentation/bloc/auth/auth_bloc.dart';
+import '../../../features/favorites/presentation/bloc/favorites/favorites_bloc.dart';
+import '../../../features/comparison/presentation/bloc/comparison/comparison_bloc.dart';
+import '../../../features/ai_models/presentation/bloc/ai_models/ai_models_bloc.dart';
 import '../../../locator.dart';
 
 class MyApp extends StatelessWidget {
@@ -25,6 +28,15 @@ class MyApp extends StatelessWidget {
         ),
         BlocProvider<NetworkBloc>(
           create: (_) => NetworkBloc()..add(NetworkObserveEvent()),
+        ),
+        BlocProvider<FavoritesBloc>(
+          create: (_) => locator.get<FavoritesBloc>(),
+        ),
+        BlocProvider<ComparisonBloc>(
+          create: (_) => locator.get<ComparisonBloc>(),
+        ),
+        BlocProvider<AiModelsBloc>(
+          create: (_) => locator.get<AiModelsBloc>()..add(FetchAllModelsEvent()),
         ),
       ],
       child: MultiBlocListener(
@@ -53,6 +65,15 @@ class MyApp extends StatelessWidget {
                 );
               } else if (state is NetworkConnectedState) {
                 messengerKey.currentState?.hideCurrentMaterialBanner();
+              }
+            },
+          ),
+          BlocListener<AuthBloc, AuthState>(
+            listener: (context, state) {
+              if (state is AuthAuthenticatedState) {
+                context
+                    .read<FavoritesBloc>()
+                    .add(LoadFavoritesEvent(state.user.uid));
               }
             },
           ),

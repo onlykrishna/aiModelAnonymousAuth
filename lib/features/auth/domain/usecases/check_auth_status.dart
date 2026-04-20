@@ -2,7 +2,6 @@ import 'package:ai_explorer/core/error_handling/typedef.dart';
 import 'package:ai_explorer/core/usecase/usecase.dart';
 
 import '../repository/auth_repository.dart';
-import 'sign_in_anonymously.dart';
 
 class CheckAuthStatus implements UseCase<bool, NoParams> {
   final AuthRepository authRepository;
@@ -13,4 +12,3 @@ class CheckAuthStatus implements UseCase<bool, NoParams> {
     return await authRepository.isSignedIn();
   }
 }
-

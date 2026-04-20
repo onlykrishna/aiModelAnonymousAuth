@@ -1,5 +1,8 @@
 import 'package:ai_explorer/core/utils/app_colors.dart';
+import 'package:ai_explorer/core/widgets/favorite_button.dart';
 import 'package:ai_explorer/features/ai_models/domain/model/ai_model_model.dart';
+import 'package:ai_explorer/features/comparison/presentation/bloc/comparison/comparison_bloc.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
 
 class ModelCard extends StatelessWidget {
@@ -89,6 +92,8 @@ class ModelCard extends StatelessWidget {
                         ),
                       ),
                       const Spacer(),
+                      FavoriteButton(modelId: model.id, size: 20),
+                      const SizedBox(width: 8),
                       if (model.isPopular)
                         Container(
                           padding: EdgeInsets.symmetric(
@@ -188,17 +193,87 @@ class ModelCard extends StatelessWidget {
                   const Spacer(),
                   Row(
                     children: [
-                      Text(
-                        'View details',
-                        style: TextStyle(
-                          fontSize: compact ? 10 : 11,
-                          color: _accent,
-                          fontWeight: FontWeight.w700,
-                        ),
+                      BlocBuilder<ComparisonBloc, ComparisonState>(
+                        builder: (context, state) {
+                          final selected = state is ComparisonSelectionState
+                              ? state.selectedModels
+                              : state is ComparisonReadyState
+                                  ? state.models
+                                  : <AiModelModel>[];
+                          final isSelected =
+                              selected.any((m) => m.id == model.id);
+                          final isFull = selected.length >= 3 && !isSelected;
+
+                          return GestureDetector(
+                            onTap: isFull
+                                ? null
+                                : () => context.read<ComparisonBloc>().add(
+                                    ToggleModelForComparisonEvent(model)),
+                            child: Opacity(
+                              opacity: isFull ? 0.4 : 1.0,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  AnimatedContainer(
+                                    duration: const Duration(milliseconds: 200),
+                                    padding: const EdgeInsets.all(2),
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(4),
+                                      border: Border.all(
+                                        color: isSelected
+                                            ? AppColors.accentPurple
+                                            : AppColors.textSecondary
+                                                .withValues(alpha: 0.5),
+                                        width: 1.5,
+                                      ),
+                                      color: isSelected
+                                          ? AppColors.accentPurple
+                                          : Colors.transparent,
+                                    ),
+                                    child: Icon(
+                                      Icons.check_rounded,
+                                      size: 10,
+                                      color: isSelected
+                                          ? Colors.white
+                                          : Colors.transparent,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    'Compare',
+                                    style: TextStyle(
+                                      fontSize: compact ? 10 : 11,
+                                      color: isSelected
+                                          ? Colors.white
+                                          : AppColors.textSecondary,
+                                      fontWeight: isSelected
+                                          ? FontWeight.w700
+                                          : FontWeight.w500,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
                       ),
                       const Spacer(),
-                      Icon(Icons.arrow_forward_rounded,
-                          size: 18, color: _accent.withValues(alpha: 0.9)),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            'Details',
+                            style: TextStyle(
+                              fontSize: compact ? 10 : 11,
+                              color: _accent,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          Icon(Icons.arrow_forward_rounded,
+                              size: 14, color: _accent.withValues(alpha: 0.9)),
+                        ],
+                      ),
                     ],
                   ),
                 ],

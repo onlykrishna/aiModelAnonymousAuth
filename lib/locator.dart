@@ -16,12 +16,24 @@ import 'features/auth/domain/usecases/sign_in_anonymously.dart';
 import 'features/auth/presentation/bloc/auth/auth_bloc.dart';
 import 'features/ai_models/data/data_source/ai_model_data_source.dart';
 import 'features/ai_models/data/data_source/ai_model_data_source_firebase_imp.dart';
+import 'features/ai_models/data/data_source/ai_model_local_data_source.dart';
+import 'features/ai_models/data/data_source/ai_model_local_data_source_hive_imp.dart';
 import 'features/ai_models/data/repository/ai_model_repository_imp.dart';
 import 'features/ai_models/domain/repository/ai_model_repository.dart';
 import 'features/ai_models/domain/usecases/fetch_all_models.dart';
 import 'features/ai_models/domain/usecases/fetch_model_by_id.dart';
 import 'features/ai_models/presentation/bloc/ai_models/ai_models_bloc.dart';
 import 'features/ai_models/presentation/bloc/model_detail/model_detail_bloc.dart';
+import 'features/comparison/presentation/bloc/comparison/comparison_bloc.dart';
+import 'features/favorites/data/data_source/favorites_data_source.dart';
+import 'features/favorites/data/data_source/favorites_data_source_firebase_imp.dart';
+import 'features/favorites/data/data_source/favorites_data_source_local_imp.dart';
+import 'features/favorites/data/repository/favorites_repository_imp.dart';
+import 'features/favorites/domain/repository/favorites_repository.dart';
+import 'features/favorites/domain/usecases/fetch_favorites.dart';
+import 'features/favorites/domain/usecases/toggle_favorite.dart';
+import 'features/favorites/domain/usecases/check_is_favorite.dart';
+import 'features/favorites/presentation/bloc/favorites/favorites_bloc.dart';
 
 final GetIt locator = GetIt.instance;
 
@@ -57,17 +69,58 @@ Future<void> setupDI(Environment environment) async {
   locator.registerFactory<AiModelDataSource>(
     () => AiModelDataSourceFirebaseImp(firebaseDatabase: locator.get()),
   );
+  locator.registerSingleton<AiModelLocalDataSource>(
+    AiModelLocalDataSourceHiveImp(),
+  );
   locator.registerFactory<AiModelRepository>(
-    () => AiModelRepositoryImp(aiModelDataSource: locator.get()),
+    () => AiModelRepositoryImp(
+      aiModelDataSource: locator.get(),
+      localDataSource: locator.get(),
+      networkService: locator.get(),
+    ),
   );
   locator.registerFactory(() => FetchAllModels(aiModelRepository: locator.get()));
   locator.registerFactory(() => FetchModelById(aiModelRepository: locator.get()));
   locator.registerFactory(() => AiModelsBloc(fetchAllModels: locator.get()));
   locator.registerFactory(() => ModelDetailBloc(fetchModelById: locator.get()));
 
-  AppLogger.log(
+  // Favorites
+  locator.registerFactory<FavoritesDataSource>(
+    () => FavoritesDataSourceLocalImp(),
+    instanceName: 'favorites_local',
+  );
+  locator.registerFactory<FavoritesDataSource>(
+    () => FavoritesDataSourceFirebaseImp(),
+    instanceName: 'favorites_remote',
+  );
+  locator.registerFactory<FavoritesRepository>(
+    () => FavoritesRepositoryImp(
+      localDataSource:
+          locator.get<FavoritesDataSource>(instanceName: 'favorites_local'),
+      remoteDataSource:
+          locator.get<FavoritesDataSource>(instanceName: 'favorites_remote'),
+    ),
+  );
+  locator.registerFactory(
+    () => FetchFavorites(favoritesRepository: locator.get()),
+  );
+  locator.registerFactory(
+    () => ToggleFavorite(favoritesRepository: locator.get()),
+  );
+  locator.registerFactory(
+    () => CheckIsFavorite(favoritesRepository: locator.get()),
+  );
+  locator.registerFactory(
+    () => FavoritesBloc(
+      fetchFavorites: locator.get(),
+      toggleFavorite: locator.get(),
+    ),
+  );
+
+  locator.registerFactory(() => ComparisonBloc());
+
+  AppLogger.info(
     'DI ready: Logger, NetworkService, FirebaseAuth, FirebaseDatabase, AuthBloc, AiModelsBloc, ModelDetailBloc',
-    logType: LogType.info,
   );
 }
 

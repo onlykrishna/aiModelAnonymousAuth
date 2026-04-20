@@ -1,39 +1,26 @@
 import 'package:logger/logger.dart';
 
-final Logger _logger = Logger();
-
-enum LogType { trace, debug, info, warning, error, fatal, off }
+final Logger _logger = Logger(
+  printer: PrettyPrinter(
+    methodCount: 0,
+    errorMethodCount: 8,
+    colors: true,
+    printEmojis: true,
+    dateTimeFormat: DateTimeFormat.dateAndTime,
+  ),
+);
 
 class AppLogger {
-  static void log(dynamic message, {LogType logType = LogType.debug}) {
-    _logger.log(_logTypeToLogLevel(logType), message);
+  static void info(String message, {String tag = 'INFO'}) {
+    _logger.i('[$tag] $message');
   }
 
-  static void logError(
-    dynamic message, {
-    dynamic error,
-    StackTrace? stackTrace,
-  }) {
-    _logger.log(Level.error, message, error: error, stackTrace: stackTrace);
+  static void warning(String message, {String tag = 'WARNING'}) {
+    _logger.w('[$tag] $message');
   }
 
-  static Level _logTypeToLogLevel(LogType logType) {
-    switch (logType) {
-      case LogType.trace:
-        return Level.trace;
-      case LogType.debug:
-        return Level.debug;
-      case LogType.info:
-        return Level.info;
-      case LogType.warning:
-        return Level.warning;
-      case LogType.error:
-        return Level.error;
-      case LogType.fatal:
-        return Level.fatal;
-      case LogType.off:
-        return Level.off;
-    }
+  static void error(String message, {String tag = 'ERROR', dynamic error, StackTrace? stackTrace}) {
+    _logger.e('[$tag] $message', error: error, stackTrace: stackTrace);
+    // TODO: In prod environment, error() should also report to a crash service hook
   }
 }
-

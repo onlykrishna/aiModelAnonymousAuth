@@ -6,5 +6,7 @@ abstract interface class AuthRepository {
   ResultFuture<AuthModel> signInAnonymously();
   ResultFuture<bool> isSignedIn();
   ResultFuture<AuthModel> getCurrentUser();
+  ResultFuture<void> linkWithGoogle();
+  ResultFuture<void> linkWithEmail(String email, String password);
 }
 

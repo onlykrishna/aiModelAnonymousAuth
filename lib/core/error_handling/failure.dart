@@ -2,23 +2,25 @@ import 'package:equatable/equatable.dart';
 
 abstract class Failure extends Equatable {
   final String message;
-  final int statusCode;
 
-  const Failure({required this.message, required this.statusCode});
+  const Failure({required this.message});
 
   @override
-  List<Object> get props => [message, statusCode];
+  List<Object> get props => [message];
 }
 
-class APIFailure extends Failure {
-  const APIFailure({required super.message, required super.statusCode});
+class ServerFailure extends Failure {
+  const ServerFailure({super.message = 'Server Error Occurred'});
 }
 
-class RemoteFailure extends Failure {
-  const RemoteFailure({required super.message, required super.statusCode});
+class CacheFailure extends Failure {
+  const CacheFailure({super.message = 'Cache Error Occurred'});
 }
 
-class LocalDBFailure extends Failure {
-  const LocalDBFailure({required super.message, required super.statusCode});
+class NetworkFailure extends Failure {
+  const NetworkFailure({super.message = 'Network Error Occurred'});
 }
 
+class NotFoundFailure extends Failure {
+  const NotFoundFailure({super.message = 'Resource Not Found'});
+}

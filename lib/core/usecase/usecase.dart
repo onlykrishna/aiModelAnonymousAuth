@@ -1,6 +1,9 @@
 import 'package:ai_explorer/core/error_handling/typedef.dart';
 
-abstract interface class UseCase<ReturnType, Params> {
-  ResultFuture<ReturnType> call(Params params);
+abstract interface class UseCase<Type, Params> {
+  ResultFuture<Type> call(Params params);
 }
 
+class NoParams {
+  const NoParams();
+}

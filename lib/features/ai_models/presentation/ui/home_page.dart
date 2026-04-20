@@ -1,4 +1,8 @@
 import 'package:ai_explorer/core/utils/app_colors.dart';
+import 'package:ai_explorer/core/widgets/comparison_bar.dart';
+import 'package:ai_explorer/features/comparison/presentation/bloc/comparison/comparison_bloc.dart';
+import 'package:ai_explorer/core/routes/route_names.dart';
+import 'package:ai_explorer/core/widgets/shimmer_widgets.dart';
 import 'package:ai_explorer/features/ai_models/presentation/bloc/ai_models/ai_models_bloc.dart';
 import 'package:ai_explorer/features/ai_models/presentation/ui/widgets/model_card.dart';
 import 'package:flutter/material.dart';
@@ -12,10 +16,7 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<AiModelsBloc>(
-      create: (_) => locator.get<AiModelsBloc>()..add(FetchAllModelsEvent()),
-      child: const _HomeView(),
-    );
+    return const _HomeView();
   }
 }
 
@@ -63,41 +64,62 @@ class _HomeViewState extends State<_HomeView> with SingleTickerProviderStateMixi
     return Scaffold(
       backgroundColor: AppColors.primaryBg,
       body: SafeArea(
-        child: BlocListener<AiModelsBloc, AiModelsState>(
-          listener: (context, state) {
-            if (state is AiModelsErrorState) {
-              final snack = SnackBar(
-                backgroundColor: Colors.redAccent,
-                content: Text(
-                  state.message,
-                  style: const TextStyle(color: Colors.white),
-                ),
-                action: SnackBarAction(
-                  label: 'Retry',
-                  textColor: Colors.white,
-                  onPressed: () =>
-                      context.read<AiModelsBloc>().add(FetchAllModelsEvent()),
-                ),
-              );
-              ScaffoldMessenger.of(context)
-                ..hideCurrentSnackBar()
-                ..showSnackBar(snack);
-            }
-          },
-          child: BlocBuilder<AiModelsBloc, AiModelsState>(
-            builder: (context, state) {
-              return CustomScrollView(
-                slivers: [
-                  _buildAppBar(context),
-                  SliverToBoxAdapter(child: _buildHero(context)),
-                  SliverToBoxAdapter(
-                      child: _buildCategoryChips(context, state)),
-                  const SliverToBoxAdapter(child: SizedBox(height: 12)),
-                  _buildBody(context, state),
-                  const SliverToBoxAdapter(child: SizedBox(height: 20)),
-                ],
-              );
-            },
+        child: MultiBlocListener(
+          listeners: [
+            BlocListener<AiModelsBloc, AiModelsState>(
+              listener: (context, state) {
+                if (state is AiModelsErrorState) {
+                  final snack = SnackBar(
+                    backgroundColor: Colors.redAccent,
+                    content: Text(
+                      state.message,
+                      style: const TextStyle(color: Colors.white),
+                    ),
+                    action: SnackBarAction(
+                      label: 'Retry',
+                      textColor: Colors.white,
+                      onPressed: () =>
+                          context.read<AiModelsBloc>().add(FetchAllModelsEvent()),
+                    ),
+                  );
+                  ScaffoldMessenger.of(context)
+                    ..hideCurrentSnackBar()
+                    ..showSnackBar(snack);
+                }
+              },
+            ),
+            BlocListener<ComparisonBloc, ComparisonState>(
+              listener: (context, state) {
+                if (state is ComparisonReadyState) {
+                  context.push(RouteNames.comparison, extra: state.models);
+                }
+              },
+            ),
+          ],
+          child: Stack(
+            children: [
+              BlocBuilder<AiModelsBloc, AiModelsState>(
+                builder: (context, state) {
+                  return CustomScrollView(
+                    slivers: [
+                      _buildAppBar(context),
+                      SliverToBoxAdapter(child: _buildHero(context)),
+                      SliverToBoxAdapter(
+                          child: _buildCategoryChips(context, state)),
+                      const SliverToBoxAdapter(child: SizedBox(height: 12)),
+                      _buildBody(context, state),
+                      const SliverToBoxAdapter(child: SizedBox(height: 100)), // Bottom spacing
+                    ],
+                  );
+                },
+              ),
+              const Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: ComparisonBar(),
+              ),
+            ],
           ),
         ),
       ),
@@ -118,6 +140,11 @@ class _HomeViewState extends State<_HomeView> with SingleTickerProviderStateMixi
         child: _searching ? _buildSearchField(context) : _buildAppTitle(),
       ),
       actions: [
+        IconButton(
+          tooltip: 'Bookmarks',
+          onPressed: () => context.push(RouteNames.favorites),
+          icon: const Icon(Icons.bookmarks_rounded),
+        ),
         IconButton(
           tooltip: _searching ? 'Close search' : 'Search',
           onPressed: () {
@@ -313,7 +340,7 @@ class _HomeViewState extends State<_HomeView> with SingleTickerProviderStateMixi
         padding: const EdgeInsets.symmetric(horizontal: 16),
         sliver: SliverGrid(
           delegate: SliverChildBuilderDelegate(
-            (context, index) => const _ShimmerCard(),
+            (context, index) => const ShimmerCard(),
             childCount: 6,
           ),
           gridDelegate: gridDelegate,
@@ -351,6 +378,33 @@ class _HomeViewState extends State<_HomeView> with SingleTickerProviderStateMixi
                       ),
                     ),
                     child: const Text('Retry'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    if (state is AiModelsEmptyState) {
+      return SliverPadding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        sliver: SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.only(top: 50),
+            child: Center(
+              child: Column(
+                children: [
+                  const Text('📭', style: TextStyle(fontSize: 48)),
+                  const SizedBox(height: 10),
+                  const Text(
+                    'No models available',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 18,
+                    ),
                   ),
                 ],
               ),
@@ -486,145 +540,4 @@ class _StatChip extends StatelessWidget {
   }
 }
 
-class _ShimmerCard extends StatefulWidget {
-  const _ShimmerCard();
-
-  @override
-  State<_ShimmerCard> createState() => _ShimmerCardState();
-}
-
-class _ShimmerCardState extends State<_ShimmerCard>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _c;
-
-  @override
-  void initState() {
-    super.initState();
-    _c = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1200),
-    )..repeat();
-  }
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _c,
-      builder: (context, _) {
-        final t = _c.value;
-        return ClipRRect(
-          borderRadius: BorderRadius.circular(14),
-          child: ShaderMask(
-            shaderCallback: (rect) {
-              return LinearGradient(
-                begin: Alignment(-1.0 + 2.0 * t, -0.2),
-                end: Alignment(-0.2 + 2.0 * t, 0.2),
-                colors: [
-                  AppColors.shimmer.withValues(alpha: 0.65),
-                  AppColors.shimmer.withValues(alpha: 0.25),
-                  AppColors.shimmer.withValues(alpha: 0.65),
-                ],
-              ).createShader(rect);
-            },
-            blendMode: BlendMode.srcATop,
-            child: Container(
-              color: AppColors.surfaceCard,
-              padding: const EdgeInsets.all(12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Container(
-                        width: 42,
-                        height: 42,
-                        decoration: const BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: AppColors.shimmer,
-                        ),
-                      ),
-                      const Spacer(),
-                      Container(
-                        width: 60,
-                        height: 16,
-                        decoration: BoxDecoration(
-                          color: AppColors.shimmer,
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  Container(
-                    height: 14,
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      color: AppColors.shimmer,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Container(
-                    height: 12,
-                    width: 120,
-                    decoration: BoxDecoration(
-                      color: AppColors.shimmer,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Container(
-                    height: 12,
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      color: AppColors.shimmer,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Container(
-                    height: 12,
-                    width: 160,
-                    decoration: BoxDecoration(
-                      color: AppColors.shimmer,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                  const Spacer(),
-                  Row(
-                    children: [
-                      Container(
-                        height: 22,
-                        width: 90,
-                        decoration: BoxDecoration(
-                          color: AppColors.shimmer,
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                      ),
-                      const Spacer(),
-                      Container(
-                        height: 18,
-                        width: 18,
-                        decoration: BoxDecoration(
-                          color: AppColors.shimmer,
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-}
 

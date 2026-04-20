@@ -28,6 +28,10 @@ class AiModelsBloc extends Bloc<AiModelsEvent, AiModelsState> {
     result.fold(
       (failure) => emit(AiModelsErrorState(failure.message)),
       (models) {
+        if (models.isEmpty) {
+          emit(AiModelsEmptyState());
+          return;
+        }
         _cache = models;
         final filtered = _applyFilters(models);
         emit(AiModelsLoadedState(models, filtered, _activeCategory));

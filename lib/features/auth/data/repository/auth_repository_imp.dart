@@ -17,12 +17,11 @@ class AuthRepositoryImp implements AuthRepository {
       final entity = await authDataSource.signInAnonymously();
       return right(entity.toModel());
     } on ServerException catch (e) {
-      return left(APIFailure(message: e.message, statusCode: 0));
+      return left(ServerFailure(message: e.message));
     } catch (error) {
       return left(
-        RemoteFailure(
+        NetworkFailure(
           message: 'Failed to sign in: ${error.toString()}',
-          statusCode: error.hashCode,
         ),
       );
     }
@@ -34,12 +33,11 @@ class AuthRepositoryImp implements AuthRepository {
       final signedIn = await authDataSource.isSignedIn();
       return right(signedIn);
     } on ServerException catch (e) {
-      return left(APIFailure(message: e.message, statusCode: 0));
+      return left(ServerFailure(message: e.message));
     } catch (error) {
       return left(
-        RemoteFailure(
+        NetworkFailure(
           message: 'Failed to check auth: ${error.toString()}',
-          statusCode: error.hashCode,
         ),
       );
     }
@@ -51,15 +49,37 @@ class AuthRepositoryImp implements AuthRepository {
       final entity = await authDataSource.getCurrentUser();
       return right(entity.toModel());
     } on ServerException catch (e) {
-      return left(APIFailure(message: e.message, statusCode: 0));
+      return left(ServerFailure(message: e.message));
     } catch (error) {
       return left(
-        RemoteFailure(
+        NetworkFailure(
           message: 'Failed to get user: ${error.toString()}',
-          statusCode: error.hashCode,
         ),
       );
     }
   }
-}
 
+  @override
+  ResultFuture<void> linkWithGoogle() async {
+    try {
+      await authDataSource.linkWithGoogle();
+      return right(null);
+    } on ServerException catch (e) {
+      return left(ServerFailure(message: e.message));
+    } catch (e) {
+      return left(NetworkFailure(message: e.toString()));
+    }
+  }
+
+  @override
+  ResultFuture<void> linkWithEmail(String email, String password) async {
+    try {
+      await authDataSource.linkWithEmail(email, password);
+      return right(null);
+    } on ServerException catch (e) {
+      return left(ServerFailure(message: e.message));
+    } catch (e) {
+      return left(NetworkFailure(message: e.toString()));
+    }
+  }
+}

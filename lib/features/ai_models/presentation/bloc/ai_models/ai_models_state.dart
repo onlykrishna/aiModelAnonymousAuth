@@ -7,6 +7,8 @@ final class AiModelsInitial extends AiModelsState {}
 
 final class AiModelsLoadingState extends AiModelsState {}
 
+final class AiModelsEmptyState extends AiModelsState {}
+
 final class AiModelsLoadedState extends AiModelsState {
   final List<AiModelModel> models;
   final List<AiModelModel> filtered;
