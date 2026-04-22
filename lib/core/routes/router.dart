@@ -15,7 +15,7 @@ GoRouter getRouter() {
       RoutePages.modelDetailPage,
       RoutePages.favoritesPage,
       RoutePages.comparisonPage,
+      RoutePages.notificationsPage,
     ],
   );
 }
-

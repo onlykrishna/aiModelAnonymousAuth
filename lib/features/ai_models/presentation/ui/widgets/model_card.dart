@@ -180,13 +180,13 @@ class ModelCard extends StatelessWidget {
                     ],
                   ),
                   SizedBox(height: compact ? 6 : 8),
-                  Text(
+                   Text(
                     model.tagline,
-                    maxLines: compact ? 1 : 2,
+                    maxLines: 3,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: compact ? 11 : 12,
-                      height: 1.25,
+                      fontSize: 13,
+                      height: 1.4,
                       color: AppColors.textSecondary,
                     ),
                   ),

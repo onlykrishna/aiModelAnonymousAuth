@@ -30,6 +30,8 @@ void main() {
       pros: [], cons: [], useCases: [], howItWorks: "",
       implementationGuide: "", apiEndpoint: "", pricing: "", releaseDate: "",
       isPopular: true,
+      playgroundUrl: "",
+      documentationUrl: "",
   );
 
   group('AiModelsBloc', () {

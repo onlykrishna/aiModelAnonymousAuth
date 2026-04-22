@@ -27,6 +27,8 @@ AiModelEntity _$AiModelEntityFromJson(Map<String, dynamic> json) =>
       pricing: json['pricing'] as String,
       releaseDate: json['releaseDate'] as String,
       isPopular: json['isPopular'] as bool,
+      playgroundUrl: json['playgroundUrl'] as String? ?? '',
+      documentationUrl: json['documentationUrl'] as String? ?? '',
     );
 
 Map<String, dynamic> _$AiModelEntityToJson(AiModelEntity instance) =>
@@ -48,4 +50,6 @@ Map<String, dynamic> _$AiModelEntityToJson(AiModelEntity instance) =>
       'pricing': instance.pricing,
       'releaseDate': instance.releaseDate,
       'isPopular': instance.isPopular,
+      'playgroundUrl': instance.playgroundUrl,
+      'documentationUrl': instance.documentationUrl,
     };

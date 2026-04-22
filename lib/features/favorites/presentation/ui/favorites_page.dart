@@ -115,20 +115,18 @@ class _FavoritesPageState extends State<FavoritesPage> {
                       ),
                     ),
                     Expanded(
-                      child: GridView.builder(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          mainAxisSpacing: 16,
-                          crossAxisSpacing: 16,
-                          childAspectRatio: 0.78,
-                        ),
+                      child: ListView.separated(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
                         itemCount: favorites.length,
+                        separatorBuilder: (_, __) => const SizedBox(height: 16),
                         itemBuilder: (context, index) {
                           final model = favorites[index];
-                          return ModelCard(
-                            model: model,
-                            onTap: () => context.push('/model/${model.id}', extra: model),
+                          return SizedBox(
+                            height: 180,
+                            child: ModelCard(
+                              model: model,
+                              onTap: () => context.push('/model/${model.id}', extra: model),
+                            ),
                           );
                         },
                       ),

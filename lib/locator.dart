@@ -34,6 +34,27 @@ import 'features/favorites/domain/usecases/fetch_favorites.dart';
 import 'features/favorites/domain/usecases/toggle_favorite.dart';
 import 'features/favorites/domain/usecases/check_is_favorite.dart';
 import 'features/favorites/presentation/bloc/favorites/favorites_bloc.dart';
+import 'features/notifications/data/data_source/notifications_data_source.dart';
+import 'features/notifications/data/data_source/notifications_data_source_imp.dart';
+import 'features/notifications/data/repository/notifications_repository_imp.dart';
+import 'features/notifications/domain/repository/notifications_repository.dart';
+import 'features/notifications/domain/usecases/get_fcm_token.dart';
+import 'features/notifications/domain/usecases/get_local_notifications.dart';
+import 'features/notifications/domain/usecases/request_notification_permission.dart';
+import 'features/notifications/presentation/bloc/notifications/notifications_bloc.dart';
+import 'features/notifications/presentation/bloc/deep_link/deep_link_bloc.dart';
+import 'features/chat/data/data_source/chat_data_source.dart';
+import 'features/chat/data/data_source/chat_data_source_openai_imp.dart';
+import 'features/chat/data/repository/chat_repository_imp.dart';
+import 'features/chat/domain/repository/chat_repository.dart';
+import 'features/chat/domain/usecases/send_chat_message.dart';
+import 'features/chat/presentation/bloc/chat/chat_bloc.dart';
+import 'features/news/data/data_source/news_data_source.dart';
+import 'features/news/data/data_source/news_data_source_api_imp.dart';
+import 'features/news/data/repository/news_repository_imp.dart';
+import 'features/news/domain/repository/news_repository.dart';
+import 'features/news/domain/usecases/fetch_ai_news.dart';
+import 'features/news/presentation/bloc/news/news_bloc.dart';
 
 final GetIt locator = GetIt.instance;
 
@@ -118,6 +139,37 @@ Future<void> setupDI(Environment environment) async {
   );
 
   locator.registerFactory(() => ComparisonBloc());
+
+  // Notifications
+  locator.registerFactory<NotificationsDataSource>(() => NotificationsDataSourceImp());
+  locator.registerFactory<NotificationsRepository>(
+    () => NotificationsRepositoryImp(locator.get()),
+  );
+  locator.registerFactory(() => GetFCMToken(locator.get()));
+  locator.registerFactory(() => RequestNotificationPermission(locator.get()));
+  locator.registerFactory(() => GetLocalNotifications(locator.get()));
+  locator.registerFactory(
+    () => NotificationsBloc(
+      getFCMToken: locator.get(),
+      requestPermission: locator.get(),
+      getLocalNotifications: locator.get(),
+      notificationsDataSource: locator.get(),
+    ),
+  );
+
+  locator.registerFactory(() => DeepLinkBloc());
+
+  // Chat
+  locator.registerFactory<ChatDataSource>(() => ChatDataSourceOpenAiImp());
+  locator.registerFactory<ChatRepository>(() => ChatRepositoryImp(locator.get()));
+  locator.registerFactory(() => SendChatMessage(locator.get()));
+  locator.registerFactory(() => ChatBloc(sendChatMessage: locator.get()));
+
+  // News
+  locator.registerFactory<NewsDataSource>(() => NewsDataSourceApiImp());
+  locator.registerFactory<NewsRepository>(() => NewsRepositoryImp(locator.get()));
+  locator.registerFactory(() => FetchAiNews(locator.get()));
+  locator.registerFactory(() => NewsBloc(fetchAiNews: locator.get()));
 
   AppLogger.info(
     'DI ready: Logger, NetworkService, FirebaseAuth, FirebaseDatabase, AuthBloc, AiModelsBloc, ModelDetailBloc',

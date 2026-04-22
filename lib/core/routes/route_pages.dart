@@ -11,6 +11,7 @@ import '../../locator.dart';
 import 'package:ai_explorer/features/favorites/presentation/bloc/favorites/favorites_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ai_explorer/features/notifications/presentation/ui/notifications_page.dart';
 
 class RoutePages {
   static String initialLocation() => RouteNames.splash;
@@ -92,6 +93,24 @@ class RoutePages {
         },
       );
     },
+  );
+
+  static final notificationsPage = GoRoute(
+    path: RouteNames.notifications,
+    pageBuilder: (context, state) => CustomTransitionPage(
+      key: state.pageKey,
+      child: const NotificationsPage(),
+      transitionsBuilder: (context, animation, secondaryAnimation, child) {
+        final offsetTween = Tween<Offset>(
+          begin: const Offset(0, 0.10),
+          end: Offset.zero,
+        ).chain(CurveTween(curve: Curves.easeOutCubic));
+        return SlideTransition(
+          position: animation.drive(offsetTween),
+          child: FadeTransition(opacity: animation, child: child),
+        );
+      },
+    ),
   );
 }
 

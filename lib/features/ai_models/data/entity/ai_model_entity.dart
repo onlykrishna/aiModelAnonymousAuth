@@ -23,6 +23,10 @@ class AiModelEntity {
   final String pricing;
   final String releaseDate;
   final bool isPopular;
+  @JsonKey(defaultValue: '')
+  final String playgroundUrl;
+  @JsonKey(defaultValue: '')
+  final String documentationUrl;
 
   const AiModelEntity({
     required this.id,
@@ -42,6 +46,8 @@ class AiModelEntity {
     required this.pricing,
     required this.releaseDate,
     required this.isPopular,
+    required this.playgroundUrl,
+    required this.documentationUrl,
   });
 
   factory AiModelEntity.fromJson(Map<String, dynamic> json) =>
@@ -63,30 +69,32 @@ class AiModelEntityAdapter extends TypeAdapter<AiModelEntity> {
       for (var i = 0; i < numFields; i++) reader.readByte(): reader.read(),
     };
     return AiModelEntity(
-      id: fields[0] as String,
-      name: fields[1] as String,
-      company: fields[2] as String,
-      category: fields[3] as String,
-      tagline: fields[4] as String,
-      description: fields[5] as String,
-      logoUrl: fields[6] as String,
-      accentColorHex: fields[7] as String,
-      pros: (fields[8] as List).cast<String>(),
-      cons: (fields[9] as List).cast<String>(),
-      useCases: (fields[10] as List).cast<String>(),
-      howItWorks: fields[11] as String,
-      implementationGuide: fields[12] as String,
-      apiEndpoint: fields[13] as String,
-      pricing: fields[14] as String,
-      releaseDate: fields[15] as String,
-      isPopular: fields[16] as bool,
+      id: (fields[0] as String?) ?? '',
+      name: (fields[1] as String?) ?? 'Unknown Model',
+      company: (fields[2] as String?) ?? 'Unknown Company',
+      category: (fields[3] as String?) ?? 'General',
+      tagline: (fields[4] as String?) ?? '',
+      description: (fields[5] as String?) ?? '',
+      logoUrl: (fields[6] as String?) ?? '',
+      accentColorHex: (fields[7] as String?) ?? '#00D4FF',
+      pros: (fields[8] as List?)?.cast<String>() ?? [],
+      cons: (fields[9] as List?)?.cast<String>() ?? [],
+      useCases: (fields[10] as List?)?.cast<String>() ?? [],
+      howItWorks: (fields[11] as String?) ?? '',
+      implementationGuide: (fields[12] as String?) ?? '',
+      apiEndpoint: (fields[13] as String?) ?? '',
+      pricing: (fields[14] as String?) ?? '',
+      releaseDate: (fields[15] as String?) ?? '',
+      isPopular: (fields[16] as bool?) ?? false,
+      playgroundUrl: (fields[17] as String?) ?? '',
+      documentationUrl: (fields[18] as String?) ?? '',
     );
   }
 
   @override
   void write(BinaryWriter writer, AiModelEntity obj) {
     writer
-      ..writeByte(17)
+      ..writeByte(19)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -120,7 +128,11 @@ class AiModelEntityAdapter extends TypeAdapter<AiModelEntity> {
       ..writeByte(15)
       ..write(obj.releaseDate)
       ..writeByte(16)
-      ..write(obj.isPopular);
+      ..write(obj.isPopular)
+      ..writeByte(17)
+      ..write(obj.playgroundUrl)
+      ..writeByte(18)
+      ..write(obj.documentationUrl);
   }
 
   @override

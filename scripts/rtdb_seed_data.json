@@ -34,6 +34,8 @@
       "pricing": "Pay-as-you-go; pricing varies by model and modality. Typical: per-token text pricing + separate image/audio pricing where applicable.",
       "releaseDate": "2024-05",
       "isPopular": true,
+      "playgroundUrl": "https://chat.openai.com/",
+      "documentationUrl": "https://platform.openai.com/docs/models/gpt-4o",
       "id": "gpt4o"
     },
     "claude3": {
@@ -69,6 +71,8 @@
       "pricing": "Paid API with per-token billing; varies by model tier and context length.",
       "releaseDate": "2024-06",
       "isPopular": true,
+      "playgroundUrl": "https://claude.ai/",
+      "documentationUrl": "https://docs.anthropic.com/en/docs/welcome",
       "id": "claude3"
     },
     "gemini15": {
@@ -104,6 +108,8 @@
       "pricing": "Paid API with tiered pricing by input/output tokens and optional modality features.",
       "releaseDate": "2024-02",
       "isPopular": true,
+      "playgroundUrl": "https://aistudio.google.com/",
+      "documentationUrl": "https://ai.google.dev/gemini-api/docs",
       "id": "gemini15"
     },
     "llama3": {
@@ -139,6 +145,8 @@
       "pricing": "Free weights (license applies) + infrastructure costs (GPU/CPU hosting).",
       "releaseDate": "2024-04",
       "isPopular": false,
+      "playgroundUrl": "https://llama.meta.com/",
+      "documentationUrl": "https://llama.meta.com/docs/get-started/",
       "id": "llama3"
     },
     "mistral": {
@@ -174,6 +182,8 @@
       "pricing": "Paid API with per-token billing; enterprise plans available.",
       "releaseDate": "2024-02",
       "isPopular": false,
+      "playgroundUrl": "https://chat.mistral.ai/",
+      "documentationUrl": "https://docs.mistral.ai/",
       "id": "mistral"
     },
     "dalle3": {
@@ -209,6 +219,8 @@
       "pricing": "Per-image pricing varies by resolution and model; usage billed per generation.",
       "releaseDate": "2023-10",
       "isPopular": true,
+      "playgroundUrl": "https://labs.openai.com/",
+      "documentationUrl": "https://platform.openai.com/docs/guides/images",
       "id": "dalle3"
     },
     "stable_diff": {
@@ -244,6 +256,8 @@
       "pricing": "Hosted API billed per generation/credits; self-hosting costs depend on infrastructure.",
       "releaseDate": "2023-07",
       "isPopular": false,
+      "playgroundUrl": "https://dreamstudio.ai/",
+      "documentationUrl": "https://platform.stability.ai/docs",
       "id": "stable_diff"
     },
     "whisper": {
@@ -279,6 +293,8 @@
       "pricing": "Typically priced per minute of audio; exact rates depend on provider and model tier.",
       "releaseDate": "2022-09",
       "isPopular": false,
+      "playgroundUrl": "https://openai.com/index/whisper/",
+      "documentationUrl": "https://platform.openai.com/docs/guides/speech-to-text",
       "id": "whisper"
     },
     "midjourney": {
@@ -314,6 +330,8 @@
       "pricing": "Subscription-based plans with different limits and licensing terms.",
       "releaseDate": "2023-12",
       "isPopular": true,
+      "playgroundUrl": "https://www.midjourney.com/",
+      "documentationUrl": "https://docs.midjourney.com/",
       "id": "midjourney"
     },
     "sora": {
@@ -349,6 +367,8 @@
       "pricing": "Not publicly standardized; expected to be premium due to compute intensity.",
       "releaseDate": "2024-02",
       "isPopular": false,
+      "playgroundUrl": "https://openai.com/sora",
+      "documentationUrl": "https://openai.com/sora",
       "id": "sora"
     },
     "gemma": {
@@ -384,6 +404,8 @@
       "pricing": "Free weights (license applies) + compute/infrastructure costs.",
       "releaseDate": "2024-06",
       "isPopular": false,
+      "playgroundUrl": "https://ai.google.dev/gemma",
+      "documentationUrl": "https://ai.google.dev/gemma/docs",
       "id": "gemma"
     },
     "phi3": {
@@ -419,6 +441,8 @@
       "pricing": "Generally cheaper than large models; priced per token by provider or self-hosted compute costs.",
       "releaseDate": "2024-04",
       "isPopular": false,
+      "playgroundUrl": "https://azure.microsoft.com/en-us/products/phi-3",
+      "documentationUrl": "https://learn.microsoft.com/en-us/azure/ai-services/phi-3/",
       "id": "phi3"
     }
   }

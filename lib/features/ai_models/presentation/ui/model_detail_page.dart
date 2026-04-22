@@ -9,7 +9,14 @@ import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../core/utils/url_launcher_helper.dart';
+import '../../../../core/utils/deep_link_parser.dart';
 import '../../../../locator.dart';
+import '../../../chat/presentation/bloc/chat/chat_bloc.dart';
+import '../../../chat/presentation/bloc/chat/chat_event.dart';
+import '../../../chat/presentation/ui/chat_sheet.dart';
+import '../../../news/presentation/bloc/news/news_bloc.dart';
+import '../../../news/presentation/ui/news_widgets.dart';
 
 class ModelDetailPage extends StatelessWidget {
   final String modelId;
@@ -19,9 +26,18 @@ class ModelDetailPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<ModelDetailBloc>(
-      create: (_) =>
-          locator.get<ModelDetailBloc>()..add(LoadModelDetailEvent(modelId)),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider<ModelDetailBloc>(
+          create: (_) => locator.get<ModelDetailBloc>()..add(LoadModelDetailEvent(modelId)),
+        ),
+        BlocProvider<ChatBloc>(
+          create: (_) => locator.get<ChatBloc>(),
+        ),
+        BlocProvider<NewsBloc>(
+          create: (_) => locator.get<NewsBloc>(),
+        ),
+      ],
       child: _ModelDetailView(modelId: modelId, initialModel: initialModel),
     );
   }
@@ -65,10 +81,24 @@ class _ModelDetailView extends StatelessWidget {
     }
   }
 
+  void _showChatSheet(BuildContext context, AiModelModel model) {
+    context.read<ChatBloc>().add(InitChatSessionEvent(model));
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => BlocProvider.value(
+        value: context.read<ChatBloc>(),
+        child: ChatSheet(model: model),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.primaryBg,
+      floatingActionButton: null, // Removed redundant FAB as we have bottom bar buttons
       body: BlocBuilder<ModelDetailBloc, ModelDetailState>(
         builder: (context, state) {
           final optimistic = initialModel;
@@ -326,6 +356,57 @@ class _ModelDetailView extends StatelessWidget {
                   ),
                   SliverToBoxAdapter(
                     child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+                      child: _SectionCard(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              '🔗 Resources',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w900,
+                                fontSize: 16,
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: _ResourceButton(
+                                    label: 'Open Playground',
+                                    icon: Icons.play_circle_fill_rounded,
+                                    color: AppColors.accentCyan,
+                                    onTap: () => UrlLauncherHelper.launch(
+                                        context, model.playgroundUrl),
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: _resourceDocButton(context, model),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 24),
+                      child: BlocListener<ModelDetailBloc, ModelDetailState>(
+                        listener: (context, state) {
+                          if (state is ModelDetailLoadedState) {
+                            context.read<NewsBloc>().add(FetchNewsEvent(query: state.model.name));
+                          }
+                        },
+                        child: NewsSection(title: 'Related News'),
+                      ),
+                    ),
+                  ),
+                  SliverToBoxAdapter(
+                    child: Padding(
                       padding: const EdgeInsets.fromLTRB(16, 14, 16, 90),
                       child: _SectionCard(
                         child: Column(
@@ -359,44 +440,44 @@ class _ModelDetailView extends StatelessWidget {
                 right: 0,
                 bottom: 0,
                 child: Container(
-                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
+                  padding: EdgeInsets.fromLTRB(16, 12, 16, MediaQuery.of(context).padding.bottom + 12),
                   decoration: BoxDecoration(
-                    color: AppColors.primaryBg.withValues(alpha: 0.95),
+                    color: AppColors.primaryBg.withValues(alpha: 0.96),
                     border: Border(
-                      top: BorderSide(color: Colors.white.withValues(alpha: 0.06)),
+                      top: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
                     ),
                   ),
                   child: Row(
                     children: [
                       Expanded(
-                        child: ElevatedButton(
-                          onPressed: () => _tryLaunch(context, model.apiEndpoint),
+                        child: ElevatedButton.icon(
+                          onPressed: () => UrlLauncherHelper.launch(context, model.documentationUrl),
+                          icon: const Icon(Icons.description_outlined, size: 18),
+                          label: const Text('Documentation'),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: accent,
+                            backgroundColor: const Color(0xFFFFB74D), // Amber
                             foregroundColor: Colors.black,
                             padding: const EdgeInsets.symmetric(vertical: 14),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(12),
                             ),
                           ),
-                          child: const Text('Try API'),
                         ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: OutlinedButton(
-                          onPressed: () => Share.share(
-                            '${model.name} — ${model.tagline}',
-                          ),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: Colors.white,
-                            side: BorderSide(color: Colors.white.withValues(alpha: 0.14)),
+                        child: ElevatedButton.icon(
+                          onPressed: () => _showChatSheet(context, model),
+                          icon: const Icon(Icons.smart_toy_outlined, size: 18),
+                          label: const Text('AI Assistant'),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.accentCyan,
+                            foregroundColor: Colors.black,
                             padding: const EdgeInsets.symmetric(vertical: 14),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(12),
                             ),
                           ),
-                          child: const Text('Share'),
                         ),
                       ),
                     ],
@@ -792,5 +873,59 @@ class _UseCases extends StatelessWidget {
       ),
     );
   }
+}
+
+class _ResourceButton extends StatelessWidget {
+  final String label;
+  final IconData icon;
+  final Color color;
+  final VoidCallback onTap;
+
+  const _ResourceButton({
+    required this.label,
+    required this.icon,
+    required this.color,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+        decoration: BoxDecoration(
+          color: color.withOpacity(0.1),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: color.withOpacity(0.2)),
+        ),
+        child: Column(
+          children: [
+            Icon(icon, color: color, size: 24),
+            const SizedBox(height: 8),
+            Text(
+              label,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: color,
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+Widget _resourceDocButton(BuildContext context, AiModelModel model) {
+  return _ResourceButton(
+    label: 'Documentation',
+    icon: Icons.description_rounded,
+    color: AppColors.accentPurple,
+    onTap: () => UrlLauncherHelper.launch(context, model.documentationUrl),
+  );
 }
 

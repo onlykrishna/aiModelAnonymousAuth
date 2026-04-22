@@ -10,13 +10,20 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../locator.dart';
+import '../../../notifications/presentation/bloc/notifications/notifications_bloc.dart';
+import '../../../notifications/presentation/bloc/notifications/notifications_state.dart';
+import '../../../news/presentation/bloc/news/news_bloc.dart';
+import '../../../news/presentation/ui/news_widgets.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return const _HomeView();
+    return BlocProvider<NewsBloc>(
+      create: (_) => locator.get<NewsBloc>()..add(const FetchNewsEvent()),
+      child: const _HomeView(),
+    );
   }
 }
 
@@ -104,6 +111,8 @@ class _HomeViewState extends State<_HomeView> with SingleTickerProviderStateMixi
                     slivers: [
                       _buildAppBar(context),
                       SliverToBoxAdapter(child: _buildHero(context)),
+                      const SliverToBoxAdapter(child: NewsSection()),
+                      const SliverToBoxAdapter(child: SizedBox(height: 16)),
                       SliverToBoxAdapter(
                           child: _buildCategoryChips(context, state)),
                       const SliverToBoxAdapter(child: SizedBox(height: 12)),
@@ -140,6 +149,48 @@ class _HomeViewState extends State<_HomeView> with SingleTickerProviderStateMixi
         child: _searching ? _buildSearchField(context) : _buildAppTitle(),
       ),
       actions: [
+        BlocBuilder<NotificationsBloc, NotificationsState>(
+          builder: (context, state) {
+            int unreadCount = 0;
+            if (state is NotificationsReadyState) {
+              unreadCount = state.history.where((n) => !n.isRead).length;
+            }
+            return Stack(
+              children: [
+                IconButton(
+                  tooltip: 'Notifications',
+                  onPressed: () => context.push(RouteNames.notifications),
+                  icon: const Icon(Icons.notifications_outlined),
+                ),
+                if (unreadCount > 0)
+                  Positioned(
+                    right: 8,
+                    top: 8,
+                    child: Container(
+                      padding: const EdgeInsets.all(2),
+                      decoration: BoxDecoration(
+                        color: Colors.red,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      constraints: const BoxConstraints(
+                        minWidth: 16,
+                        minHeight: 16,
+                      ),
+                      child: Text(
+                        unreadCount.toString(),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
         IconButton(
           tooltip: 'Bookmarks',
           onPressed: () => context.push(RouteNames.favorites),

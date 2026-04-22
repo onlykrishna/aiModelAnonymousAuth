@@ -26,6 +26,8 @@ abstract class AiModelModel with _$AiModelModel {
     required String pricing,
     required String releaseDate,
     required bool isPopular,
+    required String playgroundUrl,
+    required String documentationUrl,
   }) = _AiModelModel;
 
   factory AiModelModel.fromEntity(AiModelEntity e) {
@@ -47,6 +49,8 @@ abstract class AiModelModel with _$AiModelModel {
       pricing: e.pricing,
       releaseDate: e.releaseDate,
       isPopular: e.isPopular,
+      playgroundUrl: e.playgroundUrl,
+      documentationUrl: e.documentationUrl,
     );
   }
 
@@ -69,6 +73,8 @@ abstract class AiModelModel with _$AiModelModel {
       pricing: pricing,
       releaseDate: releaseDate,
       isPopular: isPopular,
+      playgroundUrl: playgroundUrl,
+      documentationUrl: documentationUrl,
     );
   }
 }

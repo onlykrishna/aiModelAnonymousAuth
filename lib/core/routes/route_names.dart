@@ -4,5 +4,6 @@ class RouteNames {
   static const modelDetail = '/model/:id';
   static const favorites = '/favorites';
   static const comparison = '/comparison';
+  static const notifications = '/notifications';
 }
 
